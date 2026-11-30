@@ -92,6 +92,7 @@ function Module:DisplayTooltip(type, tooltip, tip, ...)
 			self:ShowAllVariants(tooltip, Auctioneer:VariantKeys(itemKey.itemID))
 		else
 			self:ShowStats(tooltip, stats)
+			self:ShowOtherHouses(tooltip, Auctioneer:ItemKeyKey(itemKey))
 		end
 	end
 
@@ -177,6 +178,27 @@ function Module:ShowStats(tooltip, stats)
 
 	if header then
 		tooltip:AddLine("No statistics for this variant")
+	end
+end
+
+-- The same item's price at this server's other auction houses, where there are scans: the
+-- neutral goblin houses (Booty Bay, Gadgetzan, Everlook) away from them, your faction's
+-- house at a goblin one. Same ruleset only: another ruleset is another economy.
+local HOUSES = {"Neutral", "Alliance", "Horde"}
+function Module:ShowOtherHouses(tooltip, key)
+	local current = Auctioneer:AuctionKey()
+	local server = Auctioneer:Server()
+	for _, house in ipairs(HOUSES) do
+		local other = server .. "-" .. house
+		if other ~= current then
+			for _, stat in ipairs(Auctioneer:Statistics(key, other)) do
+				local best, number, method = usableBest(stat)
+				if best then
+					tooltip:AddLine(format("  %s AH %s (%d)", house, method, number), best)
+					break
+				end
+			end
+		end
 	end
 end
 

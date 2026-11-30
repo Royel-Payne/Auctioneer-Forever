@@ -392,9 +392,10 @@ function Statistics:NewPoints(n)
 	return n
 end
 
--- Get the passed item's statistics.
-function Statistics:Stats(id)
-	local auctionKey = Auctioneer:AuctionKey()
+-- Get the passed item's statistics, at the current auction house or at the one
+-- auctionKey names ("<server>-<house>", see Auctioneer:AuctionKey).
+function Statistics:Stats(id, auctionKey)
+	auctionKey = auctionKey or Auctioneer:AuctionKey()
 	options = options or {}
 
 	-- We need an Auctioneer stat id key, so we need to convert whatever we're

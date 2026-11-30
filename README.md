@@ -31,7 +31,9 @@ To update, do the same with a newer zip.
 - **Separate prices per auction house:** your faction's house and the neutral goblin
   houses (Booty Bay, Gadgetzan, Everlook) keep separate prices, and so does each ruleset
   (Normal, PvP, RP, RP-PvP). Each house is scanned on its own. Away from the auction
-  house, tooltips show your faction's house. Version .25 deleted the prices saved before
+  house, tooltips show your faction's house, plus a line for each other house of the same
+  ruleset you have scanned (e.g. *Neutral AH*); at a goblin house, your faction's house
+  gets that line instead. Version .25 deleted the prices saved before
   it, because they mixed every house together.
 - **Deal finder:** after a scan, a panel next to the auction house lists items posted
   below their usual price or below what a vendor pays. Hover a row for the numbers behind

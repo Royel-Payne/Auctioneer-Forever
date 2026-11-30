@@ -183,6 +183,7 @@ function private:Booted()
 
 	Auctioneer.Trigger = private.Trigger
 	Auctioneer.AuctionKey = private.AuctionKey
+	Auctioneer.Server = private.Server
 	Auctioneer.PlayerHouse = private.PlayerHouse
 	Auctioneer.CurrentHouse = private.CurrentHouse
 	Auctioneer.Timeslice = private.Timeslice
