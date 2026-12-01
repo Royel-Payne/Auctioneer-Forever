@@ -89,16 +89,59 @@ describe("Valuer", function()
 		end)
 	end)
 
+	describe("undercut on Blizzard's price", function()
+		-- A sell frame where Blizzard has picked `row` and put its buyout in the price box.
+		local function sellFrame(row)
+			local f = {price = row.buyoutAmount, posted = 0}
+			function f:IsShown() return true end
+			function f:GetItem() return {IsValid = function() return true end} end
+			function f:GetBestEntry() return row end
+			f.PriceInput = {GetAmount = function() return f.price end, SetAmount = function(_, v) f.price = v end}
+			function f:UpdatePostState() f.posted = f.posted + 1 end
+			return f
+		end
+
+		before_each(function()
+			_G.AuctionHouseFrame = {CommoditiesSellFrame = {}}
+			_G.AuctioneerSettings = {undercutCopper = 3}
+		end)
+
+		it("undercuts a row with several listed at the price (buyout is per item)", function()
+			-- Recipe: Loch Frenzy Delight, cheapest row 72s with 5 listed.
+			local f = sellFrame({buyoutAmount = 7200, quantity = 5})
+			valuer.current = {}
+			valuer:UndercutBlizzard(f)
+			assert.are.equal(7197, f.price)
+			assert.are.equal(3, valuer.current.undercut)
+		end)
+
+		it("leaves your own cheapest listing alone, and says so", function()
+			local f = sellFrame({buyoutAmount = 7200, quantity = 1, containsOwnerItem = true})
+			valuer.current = {}
+			valuer:UndercutBlizzard(f)
+			assert.are.equal(7200, f.price)
+			assert.is_true(valuer.current.undercutMine)
+		end)
+
+		it("never over a price you typed", function()
+			local f = sellFrame({buyoutAmount = 7200, quantity = 5})
+			valuer.current = {typed = true}
+			valuer:UndercutBlizzard(f)
+			assert.are.equal(7200, f.price)
+		end)
+	end)
+
 	describe("exact matches", function()
 		it("lists only the exact item, cheapest per item first, bid-only last", function()
 			local rows = valuer.ExactRows({
 				{itemLink = wow.link(1, nil, "Cloak of the Monkey"), buyoutAmount = 2500, quantity = 1},
 				{itemLink = wow.link(1, nil, "Cloak of Spirit"), buyoutAmount = 600, quantity = 1},
 				{itemLink = wow.link(1, nil, "Cloak of the Monkey"), bidAmount = 1000, quantity = 1},
-				{itemLink = wow.link(1, nil, "Cloak of the Monkey"), buyoutAmount = 4000, quantity = 2},
+				{itemLink = wow.link(1, nil, "Cloak of the Monkey"), buyoutAmount = 2000, quantity = 2},
 			}, "Cloak of the Monkey")
 			assert.are.equal(3, #rows)
-			assert.are.equal(2000, rows[1].buyout)
+			assert.are.equal(2000, rows[1].buyout)   -- buyoutAmount is per item; 2 listed at it
+			assert.are.equal(2, rows[1].quantity)
 			assert.are.equal(2500, rows[2].buyout)
 			assert.is_nil(rows[3].buyout)
 			assert.are.equal(1000, rows[3].bid)

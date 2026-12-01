@@ -42,7 +42,7 @@ function Module.ExactRows(results, name)
 		if not resultName or resultName == name then
 			local quantity = math.max(result.quantity or 1, 1)
 			tinsert(rows, {
-				buyout = result.buyoutAmount and math.floor(result.buyoutAmount / quantity),
+				buyout = result.buyoutAmount,   -- per item: quantity is how many at that price
 				bid = result.bidAmount or result.minBid,
 				quantity = quantity,
 				timeLeft = result.timeLeft,

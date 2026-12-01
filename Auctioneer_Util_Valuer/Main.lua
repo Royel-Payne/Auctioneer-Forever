@@ -301,14 +301,18 @@ local function cheapestListing(sellFrame, itemLocation)
 		end
 		return
 	end
-	if not (AuctionHouseUtil and AuctionHouseUtil.ConvertItemSellItemKey) then return end
-	local itemKey = C_AuctionHouse.GetItemKeyFromItem(itemLocation)
-	local listKey = itemKey and AuctionHouseUtil.ConvertItemSellItemKey(itemKey)
-	local result = listKey and C_AuctionHouse.GetNumItemSearchResults(listKey) > 0 and
-		C_AuctionHouse.GetItemSearchResultInfo(listKey, 1)
+	-- Items: the row Blizzard picks itself (cheapest buyout at this item level). A row's
+	-- buyoutAmount is per item; its quantity is how many are listed at that price, which is
+	-- why Blizzard puts buyoutAmount straight into the "per item" price box.
+	local result = sellFrame.GetBestEntry and sellFrame:GetBestEntry()
+	if not result and AuctionHouseUtil and AuctionHouseUtil.ConvertItemSellItemKey then
+		local itemKey = C_AuctionHouse.GetItemKeyFromItem(itemLocation)
+		local listKey = itemKey and AuctionHouseUtil.ConvertItemSellItemKey(itemKey)
+		result = listKey and C_AuctionHouse.GetNumItemSearchResults(listKey) > 0 and
+			C_AuctionHouse.GetItemSearchResultInfo(listKey, 1)
+	end
 	if result and result.buyoutAmount then
-		local quantity = math.max(result.quantity or 1, 1)
-		return math.floor(result.buyoutAmount / quantity), result.containsOwnerItem
+		return result.buyoutAmount, result.containsOwnerItem
 	end
 end
 
