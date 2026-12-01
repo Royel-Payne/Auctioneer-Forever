@@ -93,6 +93,7 @@ function Module:SellItemLoaded(itemType, itemLocation)
 		self.current.typed = previous.typed
 		self.current.undercut = previous.undercut
 		self.current.undercutDone = previous.undercutDone
+		self.current.undercutMine = previous.undercutMine
 	end
 	if not reloaded and self.ExactItemLoaded then
 		-- Exact.lua: list this exact variant's auctions (only once per item placed).
@@ -284,6 +285,7 @@ function Module:PriceTyped()
 	if self.current then
 		self.current.typed = true
 		self.current.undercut = nil
+		self.current.undercutMine = nil
 	end
 	if self.ExactTyped then self:ExactTyped() end
 end
@@ -330,7 +332,12 @@ function Module:UndercutBlizzard(sellFrame)
 		return
 	end
 	current.undercutDone = true
-	if mine then return end
+	if mine then
+		-- Never undercut yourself; the Vendor check says so (Render).
+		current.undercutMine = true
+		sellFrame:UpdatePostState()
+		return
+	end
 	local lowered = Module.Undercut(cheapest, undercut)
 	if lowered and lowered < cheapest then
 		current.undercut = cheapest - lowered
@@ -382,6 +389,8 @@ function Module:AddVendorCheck(lines, sellFrame)
 	local undercut = self.current and self.current.undercut
 	if undercut and undercut > 0 then
 		addMoney(lines, " - undercut, in the price", undercut)
+	elseif self.current and self.current.undercutMine then
+		lines:AddSingleLine(LABEL_SIZE, "LEFT", LABEL_FONT):Set(" - not undercut: the cheapest is yours")
 	end
 
 	if price > 0 then
